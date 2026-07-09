@@ -12,46 +12,17 @@ export default function Footer() {
       transition={{ duration: 1 }}
     >
       <div className="max-w-[1800px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {/* Left Column */}
-          <div className="space-y-6">
-            <p className="font-sans text-xs md:text-sm tracking-wider uppercase text-white/70 max-w-2xl leading-relaxed">
-              Building intelligent digital experiences through AI engineering, full stack development, and thoughtful design.
-            </p>
-            <p className="font-sans text-xs tracking-widest uppercase text-brand-red font-bold">
-              ©2026 / All rights reserved
-            </p>
-          </div>
-
-          {/* Right Column */}
-          <div className="flex flex-col md:items-end space-y-4">
-            <a
-              href="mailto:hello@pranayasri.com"
-              className="font-sans text-xs tracking-widest uppercase text-brand-red font-bold hover:opacity-70 transition-opacity"
-            >
-              hello@pranayasri.com
-            </a>
-            <div className="flex gap-6">
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-sans text-xs tracking-widest uppercase text-brand-red font-bold hover:opacity-70 transition-opacity"
-              >
-                Github
-              </a>
-              <span className="text-brand-red">⏤</span>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-sans text-xs tracking-widest uppercase text-brand-red font-bold hover:opacity-70 transition-opacity"
-              >
-                LinkedIn
-              </a>
-            </div>
-          </div>
-        </div>
+        {/* Big name — moved here from the header */}
+        <h2
+          className="font-display font-black uppercase text-brand-red whitespace-nowrap"
+          style={{
+            fontSize: 'clamp(2rem, 9.5vw, 14rem)',
+            letterSpacing: '-0.04em',
+            lineHeight: '0.85',
+          }}
+        >
+          PRANAYA SRI
+        </h2>
       </div>
     </motion.footer>
   )

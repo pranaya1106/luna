@@ -21,8 +21,8 @@ const n27 = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'Pranaya Sri — AI Engineer & Full Stack Developer',
-  description: 'Building intelligent digital experiences',
+  title: 'Pranaya Sri — Frontend Engineer & UI/UX Designer',
+  description: 'B.Tech CS student building responsive, component-based web applications with React, Next.js, and thoughtful UI/UX design.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

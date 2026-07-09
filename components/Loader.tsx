@@ -1,15 +1,23 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface LoaderProps {
   onComplete: () => void
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const
+const MERGE_DURATION = 0.6
+
 export default function Loader({ onComplete }: LoaderProps) {
   const [startAnimation, setStartAnimation] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [merged, setMerged] = useState(false)
+  const [numberWidth, setNumberWidth] = useState<number | null>(null)
+  const [gapPx, setGapPx] = useState<number | null>(null)
+  const numberRef = useRef<HTMLDivElement>(null)
+  const nameRowRef = useRef<HTMLDivElement>(null)
   const shouldReduceMotion = useReducedMotion()
 
   useEffect(() => {
@@ -35,10 +43,22 @@ export default function Loader({ onComplete }: LoaderProps) {
 
         if (currentProgress >= 100) {
           clearInterval(interval)
-          // Wait a bit before completing
+          // Brief pause at 100%, then merge the two names together before completing
           setTimeout(() => {
-            onComplete()
-          }, 500)
+            // Lock in the number's current width and the row's current gap as
+            // real pixel values first, so the collapse tweens from a concrete
+            // number instead of jumping from an unmeasured 'auto'/undefined
+            if (numberRef.current) {
+              setNumberWidth(numberRef.current.getBoundingClientRect().width)
+            }
+            if (nameRowRef.current) {
+              setGapPx(parseFloat(getComputedStyle(nameRowRef.current).columnGap) || 0)
+            }
+            requestAnimationFrame(() => setMerged(true))
+            setTimeout(() => {
+              onComplete()
+            }, shouldReduceMotion ? 300 : MERGE_DURATION * 1000 + 100)
+          }, 300)
         }
       }, stepDuration)
 
@@ -88,14 +108,19 @@ export default function Loader({ onComplete }: LoaderProps) {
 
       {/* Main Content - Name and Progress */}
       <div className="flex-1 flex items-center justify-center w-full px-8">
-        <div className="flex items-center justify-center gap-6 md:gap-12 lg:gap-16">
+        <motion.div
+          ref={nameRowRef}
+          animate={{ gap: merged ? 0 : gapPx ?? undefined }}
+          transition={{ duration: MERGE_DURATION, ease: EASE }}
+          className="flex items-center justify-center gap-6 md:gap-12 lg:gap-16"
+        >
           {/* First Name */}
           <motion.h1
             className="font-display font-normal uppercase text-brand-red whitespace-nowrap"
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            style={{ 
+            transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
+            style={{
               fontStretch: 'ultra-expanded',
               transform: 'scaleX(2) scaleY(0.7)',
               transformOrigin: 'center',
@@ -107,12 +132,21 @@ export default function Loader({ onComplete }: LoaderProps) {
             PRANAYA
           </motion.h1>
 
-          {/* Progress Percentage */}
+          {/* Progress Percentage — width collapses to 0 in lockstep with the gap above */}
           <motion.div
+            ref={numberRef}
             className="font-sans text-xl md:text-2xl lg:text-3xl font-normal text-white/90"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}
+            initial={{ opacity: 0 }}
+            animate={{
+              opacity: merged ? 0 : 1,
+              width: merged ? 0 : numberWidth ?? 'auto',
+            }}
+            transition={
+              merged
+                ? { duration: MERGE_DURATION, ease: EASE }
+                : { opacity: { duration: 0.6, delay: 0.5, ease: EASE } }
+            }
           >
             {progress}%
           </motion.div>
@@ -122,8 +156,8 @@ export default function Loader({ onComplete }: LoaderProps) {
             className="font-display font-normal uppercase text-brand-red whitespace-nowrap"
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            style={{ 
+            transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
+            style={{
               fontStretch: 'ultra-expanded',
               transform: 'scaleX(2) scaleY(0.7)',
               transformOrigin: 'center',
@@ -134,7 +168,7 @@ export default function Loader({ onComplete }: LoaderProps) {
           >
             SRI
           </motion.h1>
-        </div>
+        </motion.div>
       </div>
 
       {/* Bottom Navigation */}

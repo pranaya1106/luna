@@ -42,6 +42,7 @@ const easeOut = [0.22, 1, 0.36, 1] as const
 export default function Hero() {
   const reduce     = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
+  const stickyRef  = useRef<HTMLDivElement>(null)
 
   // Pixel delta to move the card from between-tickers to viewport centre.
   const [cardYDelta, setCardYDelta] = useState(0)
@@ -49,7 +50,7 @@ export default function Hero() {
     const compute = () => {
       const vh = window.innerHeight
       const vw = window.innerWidth
-      setCardYDelta(0.50 * vh - (0.32 * vh + 0.0319 * vw))
+      setCardYDelta(0.50 * vh - (0.32 * vh + 0.0912 * vw))
     }
     compute()
     window.addEventListener('resize', compute)
@@ -103,14 +104,14 @@ export default function Hero() {
       <style>{`
         @keyframes hl-tick-left  { from{transform:translateX(0)}    to{transform:translateX(-50%)} }
         @keyframes hl-tick-right { from{transform:translateX(-50%)} to{transform:translateX(0)}    }
-        .hl-left  { animation: hl-tick-left  170s linear infinite; }
-        .hl-right { transform:translateX(-50%); animation:hl-tick-right 170s linear infinite; }
+        .hl-left  { animation: hl-tick-left  320s linear 200ms infinite; }
+        .hl-right { transform:translateX(-50%); animation:hl-tick-right 320s linear 200ms infinite; }
         @media(prefers-reduced-motion:reduce){
           .hl-left,.hl-right { animation:none; transform:none; }
         }
       `}</style>
 
-      <div style={{ position:'sticky', top:0, height:'100vh', overflow:'hidden' }}>
+      <div ref={stickyRef} style={{ position:'sticky', top:0, height:'100vh', overflow:'hidden' }}>
 
         {/* Noise */}
         <div aria-hidden style={{
@@ -125,7 +126,7 @@ export default function Hero() {
           transform:'translateY(calc(-50% - 18vh))',
           opacity: to, zIndex:1, pointerEvents:'none',
         }}>
-          <motion.div drag dragElastic={0.15} whileDrag={{ cursor:'grabbing', scale:1.05 }}
+          <motion.div drag dragConstraints={stickyRef} dragElastic={0.15} whileDrag={{ cursor:'grabbing', scale:1.05 }}
             initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }}
             transition={{ duration:0.8, delay:0.3, ease:easeOut }}
             style={{ position:'absolute', width:'clamp(60px,10vw,140px)', height:'clamp(60px,10vw,140px)',
@@ -153,15 +154,23 @@ export default function Hero() {
             </div>
           </motion.div>
 
-          <motion.div drag dragElastic={0.15} whileDrag={{ cursor:'grabbing', scale:1.05 }}
-            initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }}
-            transition={{ duration:0.8, delay:0.5, ease:easeOut }}
-            style={{ position:'absolute', width:'clamp(80px,12vw,160px)', height:'clamp(80px,12vw,160px)',
-                     bottom:'clamp(-48px,-6vw,-80px)', right:30, zIndex:5,
-                     cursor:'grab', userSelect:'none', touchAction:'none', pointerEvents:'auto' }}>
-            <img src={HOLO_BOTTOM_RIGHT} alt="" draggable={false}
-                 style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }}/>
-          </motion.div>
+        </motion.div>
+
+        {/* ── HOLO BOTTOM-RIGHT (outside ticker so drag works) ─────── */}
+        <motion.div drag dragConstraints={stickyRef} dragElastic={0.15} whileDrag={{ cursor:'grabbing', scale:1.05 }}
+          initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }}
+          transition={{ duration:0.8, delay:0.5, ease:easeOut }}
+          style={{
+            position:'absolute',
+            top:'calc(50% - 18vh + 8vw)',
+            left:'calc(100% - 30px - clamp(80px,12vw,160px))',
+            width:'clamp(80px,12vw,160px)', height:'clamp(80px,12vw,160px)',
+            zIndex:25,
+            opacity: to,
+            cursor:'grab', userSelect:'none', touchAction:'none',
+          }}>
+          <img src={HOLO_BOTTOM_RIGHT} alt="" draggable={false}
+               style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }}/>
         </motion.div>
 
         {/* ── CARD ──────────────────────────────────────────────────────
@@ -180,7 +189,7 @@ export default function Hero() {
                         and becomes visible when the scene hits 180°.    */}
         <div style={{
           position:'absolute', left:'50%', zIndex:20,
-          top:'calc(32vh - 5.9vw)',    /* aligns with ticker midpoint */
+          top:'32vh',    /* top of 2nd ticker row */
           transform:'translateX(-50%)',
         }}>
           {/* entrance fade */}
@@ -264,8 +273,8 @@ export default function Hero() {
             fontSize:'clamp(0.85rem,1.2vw,1.1rem)', fontWeight:500,
             lineHeight:1.65, color:COLOR_BODY, margin:0,
           }}>
-            Lorem ipsum dolor sit amet consectetur adipiscing elit sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            I&apos;m a B.Tech CS student who designs and builds responsive,
+            component-based web apps with React, Next.js, and thoughtful UI/UX.
           </p>
         </motion.div>
 
@@ -281,16 +290,17 @@ export default function Hero() {
             fontSize:'clamp(0.85rem,1.2vw,1.1rem)', fontWeight:500,
             lineHeight:1.65, color:COLOR_BODY, margin:0,
           }}>
-            Lorem ipsum dolor sit amet consectetur adipiscing elit sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            From WordPress storefronts to full-stack analytics dashboards,
+            I like turning ideas into interfaces people can actually use —
+            prototyped in Figma, shipped with clean code.
           </p>
           <p style={{
             fontFamily:'var(--font-n27), sans-serif',
             fontSize:'clamp(0.85rem,1.2vw,1.1rem)', fontWeight:500,
             lineHeight:1.65, color:COLOR_BODY, margin:0,
           }}>
-            Quis autem vel eum iure reprehenderit qui voluptate velit esse
-            quam nihil molestiae consequatur vel illum.
+            Currently sharpening AI-assisted workflows and core CS fundamentals,
+            while looking for a software development internship.
           </p>
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
             <a href="#contact" style={{
@@ -332,7 +342,7 @@ export default function Hero() {
             fontSize:13, fontWeight:500,
             letterSpacing:'0.12em', lineHeight:1.4,
             color:COLOR_TEXT_DIM, textTransform:'uppercase',
-          }}>/CREATING SINCE 2026</span>
+          }}>/CREATING SINCE 2024</span>
         </motion.div>
 
       </div>

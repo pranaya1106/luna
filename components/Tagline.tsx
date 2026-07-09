@@ -36,9 +36,9 @@ export default function Tagline() {
     offset: ['start start', 'end end'],
   })
 
+  const zigY = useTransform(scrollYProgress, [0, 1], ['-60vh', '30vh'])
+
   const words = TEXT.split(' ')
-  // Spread evenly across 0 → 1; each word has a +4-word overlap window
-  // so adjacent words blend instead of snapping.
   const step = 1 / words.length
 
   return (
@@ -55,8 +55,40 @@ export default function Tagline() {
         alignItems:     'center',
         justifyContent: 'center',
         padding:        '0 clamp(24px, 8vw, 140px)',
+        overflow:       'hidden',
       }}>
+
+        {/* Red wave string — slides down on scroll */}
+        <motion.svg
+          viewBox="0 0 1440 700"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          style={{
+            position:      'absolute',
+            left:          0,
+            right:         0,
+            top:           '-20%',
+            width:         '100%',
+            height:        '140%',
+            y:             zigY,
+            opacity:       0.32,
+            pointerEvents: 'none',
+            zIndex:        0,
+          }}
+        >
+          <path
+            d="M -80,350 C 60,80 220,80 360,350 C 500,620 660,620 800,350 C 940,80 1100,80 1240,350 C 1380,620 1460,620 1520,350"
+            fill="none"
+            stroke="#E50914"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </motion.svg>
+
         <p style={{
+          position:      'relative',
+          zIndex:        1,
           fontFamily:    'var(--font-n27), sans-serif',
           fontSize:      'clamp(1.35rem, 2.8vw, 3.2rem)',
           fontWeight:    500,
